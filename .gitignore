@@ -1,0 +1,28 @@
+# .NET and publish output
+bin/
+obj/
+dist/
+dist2/
+
+# Generated content
+overlays.db.json
+*.pdb
+*.cab
+*.dmp
+*.tmp
+
+# Local test certificates
+*.cer
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+
+# Runtime
+logs/
+*.log
+
+# Local RE artifacts (cheat dumps)
+analysis/

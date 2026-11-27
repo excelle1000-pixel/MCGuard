@@ -1,0 +1,52 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Build (no kernel driver in CI)
+        shell: powershell
+        run: |
+          .\build.ps1 -Configuration Release -OutDir dist2 -SkipDriver -SkipOverlayDb
+
+      - name: Smoke test
+        shell: powershell
+        run: |
+          .\tools\Smoke-Test.ps1 -Configuration Release
+
+      - name: Rejection test
+        shell: powershell
+        run: |
+          .\tools\Rejection-Test.ps1 -Configuration Release
+
+      - name: External cheat test
+        shell: powershell
+        run: |
+          .\tools\External-Cheat-Test.ps1 -Configuration Release
+
+      - name: Verify manifest
+        shell: powershell
+        run: |
+          $m = Get-Content .\dist2\manifest.json -Raw | ConvertFrom-Json
+          if (-not $m.files) { throw "manifest has no files" }
+          $m.files | ForEach-Object {
+            $p = Join-Path .\dist2 $_.path
+            if (-not (Test-Path -LiteralPath $p)) { throw "missing $($_.path)" }
+            $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $p).Hash.ToLowerInvariant()
+            if ($h -ne $_.sha256) { throw "hash mismatch: $($_.path)" }
+          }

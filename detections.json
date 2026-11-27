@@ -1,0 +1,46 @@
+{
+  "rules": [
+    {
+      "id": "injector-generic",
+      "scope": "process",
+      "pattern": "injector",
+      "severity": "violation",
+      "description": "A generic DLL injector process is running"
+    },
+    {
+      "id": "jvmti-agent-arg",
+      "scope": "argv",
+      "pattern": "-javaagent:",
+      "severity": "violation",
+      "description": "JVM agent argument present on the guarded command line"
+    },
+    {
+      "id": "vape-module",
+      "scope": "module",
+      "pattern": "vape",
+      "severity": "violation",
+      "description": "Known cheat module (Vape) is loaded into the JVM"
+    },
+    {
+      "id": "vape-process",
+      "scope": "process",
+      "pattern": "vape",
+      "severity": "violation",
+      "description": "Vape cheat/injector process is running"
+    },
+    {
+      "id": "overlay-discord",
+      "scope": "module",
+      "pattern": "discord_overlay",
+      "severity": "warn",
+      "description": "Discord overlay module is injected into the JVM"
+    },
+    {
+      "id": "overlay-steam",
+      "scope": "module",
+      "pattern": "gameoverlayrenderer",
+      "severity": "warn",
+      "description": "Steam overlay module is injected into the JVM"
+    }
+  ]
+}

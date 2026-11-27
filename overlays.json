@@ -1,0 +1,31 @@
+{
+  "overlays": [
+    {
+      "id": "discord-overlay",
+      "registryName": "Discord",
+      "signerContains": "Discord Inc.",
+      "pathContains": [ "\\Discord\\" ],
+      "modulePatterns": [
+        "DiscordHook*.dll",
+        "discord_overlay_sdk_*.dll"
+      ],
+      "processPatterns": [
+        "Discord*.exe"
+      ]
+    },
+    {
+      "id": "medal-overlay",
+      "registryName": "Medal",
+      "signerContains": "B.V.",
+      "pathContains": [ "\\Medal\\" ],
+      "modulePatterns": [
+        "medal-hook*-v2.dll",
+        "medal-openxr*.dll",
+        "medal-steam-hooks*.dll"
+      ],
+      "processPatterns": [
+        "Medal*.exe"
+      ]
+    }
+  ]
+}

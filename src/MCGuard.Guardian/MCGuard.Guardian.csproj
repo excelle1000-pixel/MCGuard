@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>MCGuard.Guardian</RootNamespace>
+    <AssemblyName>MCGuard.Guardian</AssemblyName>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MCGuard.Shared\MCGuard.Shared.csproj" />
+    <ProjectReference Include="..\MCGuard.Kernel\MCGuard.Kernel.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -36,6 +36,7 @@ public sealed class GuardConfig
     public List<string> AllowedJavaSigners { get; set; } = new()
     {
         "Eclipse.org Foundation",
+        "Eclipse Foundation",
         "Eclipse Adoptium",
         "Oracle America",
         "Oracle Corporation",

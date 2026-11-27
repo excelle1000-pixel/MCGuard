@@ -104,6 +104,7 @@
   "requireSignedJava": true,
   "allowedJavaSigners": [
     "Eclipse.org Foundation",
+    "Eclipse Foundation",
     "Eclipse Adoptium",
     "Oracle America",
     "Oracle Corporation",

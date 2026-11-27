@@ -143,3 +143,4 @@ Stop-Session $b
 
 Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
 Write-Host "EXTERNAL CHEAT TEST PASSED"
+exit 0

@@ -67,3 +67,4 @@ if ($sawStart) { throw "FAIL: game was spawned despite forbidden arguments." }
 if (-not $exited) { throw "FAIL: guardian did not terminate." }
 Write-Host "Guardian rejected the launch and terminated (see its log for the exit code)."
 Write-Host "REJECTION TEST PASSED"
+exit 0

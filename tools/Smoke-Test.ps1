@@ -123,3 +123,4 @@ Write-Host "Session ledger: $($ledger.Name) ($($ledgerLines.Count) records, chai
 
 Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
 Write-Host "SMOKE TEST PASSED"
+exit 0

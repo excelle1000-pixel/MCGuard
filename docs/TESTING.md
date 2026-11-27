@@ -129,11 +129,13 @@ info: [polling] Mouse input timing looks natural
       :: ~1000 Hz median=1.002 ms jitter=0.041 ms (4.09%) bursts=0.5% samples=100
 ```
 
-Anomalously regular timing is a **warning**, not a kill:
+Anomalously regular timing or a no-device source is a **warning**, not a kill:
 
 ```text
-warn: [polling] Mouse input timing is anomalously regular
-      :: ~1000 Hz median=1.000 ms jitter=0.000 ms (0.00%) bursts=0.0% samples=100
+warn: [polling] Mouse input stream shows injection indicators
+      :: ~1000 Hz short=1000 Hz median=1.000 ms jitter=0.000 ms (0.00%)
+         bursts=0.0% devices=0 synthetic=100.0% samples=100
+         indicators=synthetic/no-device packets
 ```
 
 High polling rates are legitimate; the burst threshold adapts to the measured

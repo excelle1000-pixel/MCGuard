@@ -74,17 +74,43 @@ internal static class PollingRateCheck
         var burstRate = bursts / (double)intervals.Count;
         var effectiveHz = 1000.0 / median;
 
+        var shortHz = 1000.0 / Percentile(intervals, 0.10);
+        var rateSpike = shortHz > effectiveHz * 1.75 && burstRate > 0.03;
+
+        var physicalDevices = packets
+            .Where(packet => packet.Device != IntPtr.Zero)
+            .Select(packet => packet.Device)
+            .Distinct()
+            .Count();
+        var syntheticPackets = packets.Count(packet => packet.Device == IntPtr.Zero);
+        var syntheticRate = syntheticPackets / (double)packets.Count;
+
         var tooRegular = jitterRatio < 0.002;
         var tooBursty = burstRate > 0.20;
         var tooFast = effectiveHz > 16000;
-        var suspicious = tooRegular || tooBursty || tooFast;
+        var synthetic = syntheticRate > 0.10;
+        var multipleDevices = physicalDevices > 1;
+        var suspicious = tooRegular || tooBursty || tooFast || rateSpike ||
+                         synthetic || multipleDevices;
+
+        var reasons = new List<string>();
+        if (tooRegular) reasons.Add("jitter too low");
+        if (tooBursty) reasons.Add("burst rate high");
+        if (tooFast) reasons.Add("rate too high");
+        if (rateSpike) reasons.Add("short-interval rate spike");
+        if (synthetic) reasons.Add("synthetic/no-device packets");
+        if (multipleDevices) reasons.Add("multiple physical devices");
 
         var message = suspicious
-            ? "Mouse input timing is anomalously regular"
+            ? "Mouse input stream shows injection indicators"
             : "Mouse input timing looks natural";
-        var detail = $"~{effectiveHz:F0} Hz median={median:F3} ms " +
-                     $"jitter={jitter:F3} ms ({jitterRatio * 100:F2}%) " +
-                     $"bursts={burstRate * 100:F1}% samples={intervals.Count}";
+        var detail = $"~{effectiveHz:F0} Hz short={shortHz:F0} Hz " +
+                     $"median={median:F3} ms jitter={jitter:F3} ms " +
+                     $"({jitterRatio * 100:F2}%) bursts={burstRate * 100:F1}% " +
+                     $"devices={physicalDevices} synthetic={syntheticRate * 100:F1}% " +
+                     $"samples={intervals.Count}";
+        if (reasons.Count > 0)
+            detail += " indicators=" + string.Join(";", reasons);
 
         return new PollingRateDecision(
             suspicious ? PollingRateVerdict.Suspicious : PollingRateVerdict.Natural,

@@ -4,7 +4,8 @@ using System.Runtime.InteropServices;
 
 namespace MCGuard.Guardian.Native;
 
-internal readonly record struct MousePacket(long Timestamp, int Dx, int Dy);
+internal readonly record struct MousePacket(
+    long Timestamp, IntPtr Device, int Dx, int Dy);
 
 /// <summary>
 /// Receives raw mouse input while the game is foreground and keeps timestamped
@@ -187,7 +188,8 @@ internal sealed class RawMouseMonitor : IDisposable
         if (!IsGameForeground())
             return;
 
-        _packets.Enqueue(new MousePacket(Stopwatch.GetTimestamp(), mouse.lLastX, mouse.lLastY));
+        _packets.Enqueue(new MousePacket(
+            Stopwatch.GetTimestamp(), header.hDevice, mouse.lLastX, mouse.lLastY));
     }
 
     private bool IsGameForeground()

@@ -266,7 +266,7 @@ Minecraft cheats inject from outside the game; the guardian attacks each path:
 | Driver blocks Discord/Medal injection | Guardian verifies injector `.exe` against the same registry/version/signer/hash DB and calls `IOCTL_ALLOW_PID` | Only verified PIDs are allowed; driver never decides trust alone |
 | Guardian suspended | launcher requires a guardian heartbeat every 1 s; 10 s of silence kills the guardian, closing the job and the game |
 | Known cheat code bytes | `signatures.json` wildcard patterns scanned over private executable memory every 5 s |
-| Synthetic mouse input (KMBox/Macku-style) | `RawMouseMonitor` reads `WM_INPUT` while the game is foreground; `PollingRateCheck` flags anomalously regular timing or impossible bursts | Warning-only; high polling rates are legitimate and an emulator can add human-like jitter |
+| Synthetic mouse input (KMBox/Macku-style) | `RawMouseMonitor` reads `WM_INPUT` while the game is foreground, records dx/dy plus source device, and `PollingRateCheck` flags source changes, short-interval rate spikes, impossible bursts, or no-device packets | Warning-only; high polling rates are legitimate, multi-device setups exist, and a sophisticated emulator can add human-like jitter |
 | BYOVD / abusable driver loaded | `blockedKernelDrivers` checked against loaded kernel modules every 15 s (warning only) |
 | Known cheat files | `forbiddenArtifacts` rules (`vape*.jar`, `%APPDATA%\.vape*`, …) |
 | Known cheat processes/modules | `knownCheatProcesses` + `detections.json` (`vape*`) |

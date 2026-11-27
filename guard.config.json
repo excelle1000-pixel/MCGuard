@@ -57,6 +57,7 @@
   ],
   "camouflageWindowTitle": true,
   "useKernelProtection": true,
+  "enablePollingRateDetection": true,
   "blockedKernelDrivers": [
     "winring0",
     "winring0x64",

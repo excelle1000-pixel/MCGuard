@@ -65,6 +65,7 @@ docs/
   OPEN-SOURCE-NOTES.md   what was adopted from three public anticheats
   VANGUARD-SPEC-NOTES.md what was adopted from the Vanguard behavioural spec
   OVERLAYS.md            Discord/Medal compatibility + bypass analysis
+  MOUSE-POLLING.md       raw-input timing analysis and false-positive policy
 ```
 
 ## Build
@@ -153,6 +154,7 @@ Generate (and optionally sign) an integrity manifest for `dist2/`:
 | `forbiddenJvmArgs` | Banned JVM flags (`-javaagent`, JDWP, attach listener, …) |
 | `requireSignedModules` | Demand Authenticode on non-system DLLs |
 | `requireSignedJava` | Require a trusted, approved JDK `java.exe` + `jvm.dll` (default true) |
+| `enablePollingRateDetection` | Analyse raw mouse timing while the game is foreground (warning-only) |
 | `allowedJavaSigners` | Signer-subject fragments accepted for the JVM |
 | `terminateOnViolation` | Kill on first violation (default true) |
 | `heartbeatTimeoutMs` | Launcher silence before the game is killed |
@@ -264,6 +266,7 @@ Minecraft cheats inject from outside the game; the guardian attacks each path:
 | Driver blocks Discord/Medal injection | Guardian verifies injector `.exe` against the same registry/version/signer/hash DB and calls `IOCTL_ALLOW_PID` | Only verified PIDs are allowed; driver never decides trust alone |
 | Guardian suspended | launcher requires a guardian heartbeat every 1 s; 10 s of silence kills the guardian, closing the job and the game |
 | Known cheat code bytes | `signatures.json` wildcard patterns scanned over private executable memory every 5 s |
+| Synthetic mouse input (KMBox/Macku-style) | `RawMouseMonitor` reads `WM_INPUT` while the game is foreground; `PollingRateCheck` flags anomalously regular timing or impossible bursts | Warning-only; high polling rates are legitimate and an emulator can add human-like jitter |
 | BYOVD / abusable driver loaded | `blockedKernelDrivers` checked against loaded kernel modules every 15 s (warning only) |
 | Known cheat files | `forbiddenArtifacts` rules (`vape*.jar`, `%APPDATA%\.vape*`, …) |
 | Known cheat processes/modules | `knownCheatProcesses` + `detections.json` (`vape*`) |

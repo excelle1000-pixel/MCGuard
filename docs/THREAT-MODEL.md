@@ -45,6 +45,7 @@ The guardian never executes game code and never trusts data reported by the game
 | Replace launcher binaries or add a file | `manifest.json` verification now blocks the launch; added files are reported too | Manifest itself is unsigned by default and lives in a user-writable folder; prototype HMAC only |
 | Modify config/content packs | Included in `manifest.json`; a mismatch blocks launch | Guardian can still be started directly with another config; no service boundary yet |
 | Run a known cheat tool | Process-name scan against `knownCheatProcesses` | Name-based; renames evade |
+| Synthetic mouse reports (KMBox/Macku-style) | Raw Input interval analysis while the game is foreground; flags near-zero jitter or impossible bursts | Warning-only; high polling rates are valid, and hardware can emulate natural jitter |
 
 ## What this does NOT defend against
 

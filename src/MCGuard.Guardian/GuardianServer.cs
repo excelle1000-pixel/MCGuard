@@ -25,6 +25,8 @@ public sealed class GuardianServer
     private readonly HashSet<string> _reported = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<int> _allowedOverlayPids = new();
     private readonly HashSet<int> _deniedOverlayPids = new();
+    private RawMouseMonitor? _mouseMonitor;
+    private PollingRateVerdict _lastPollingVerdict = PollingRateVerdict.InsufficientData;
 
     private LineChannel? _channel;
     private DateTime _lastHeartbeatUtc = DateTime.UtcNow;
@@ -136,6 +138,8 @@ public sealed class GuardianServer
         {
             _cts.Cancel();
             _supervisor.Kill();
+            try { _mouseMonitor?.Dispose(); } catch { /* ignore */ }
+            _mouseMonitor = null;
             try { _protection.Release(); } catch { /* ignore */ }
             try { _ledger?.Dispose(); } catch { /* ignore */ }
 
@@ -285,6 +289,7 @@ public sealed class GuardianServer
             $"Kernel protection: {_protection.State}",
             _protection.Description + " | " + _protectionDetail)).ConfigureAwait(false);
 
+        StartPollingRateMonitor();
         _ = MonitorLoopAsync();
         _ = AttachWatchLoopAsync();
         if (_config.CamouflageWindowTitle)
@@ -374,6 +379,55 @@ public sealed class GuardianServer
 
         _allowedOverlayPids.IntersectWith(current);
         _deniedOverlayPids.IntersectWith(current);
+    }
+
+    private void StartPollingRateMonitor()
+    {
+        if (!OperatingSystem.IsWindows() || !_config.EnablePollingRateDetection)
+            return;
+
+        var pid = _supervisor.Game?.Id ?? 0;
+        if (pid <= 0)
+            return;
+
+        var monitor = new RawMouseMonitor(pid);
+        if (!monitor.Start(out var error))
+        {
+            monitor.Dispose();
+            _log.Write("polling monitor unavailable: " + (error ?? "unknown error"));
+            return;
+        }
+
+        _mouseMonitor = monitor;
+        _log.Write($"polling monitor started for pid {pid} (warning-only)");
+        _ = PollingRateLoopAsync();
+    }
+
+    private async Task PollingRateLoopAsync()
+    {
+        while (!_cts.IsCancellationRequested && _supervisor.IsRunning)
+        {
+            try
+            {
+                await Task.Delay(2_000, _cts.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                break;
+            }
+
+            var packets = _mouseMonitor?.Drain();
+            if (packets is null || packets.Count == 0)
+                continue;
+
+            var decision = PollingRateCheck.Analyze(packets);
+            if (decision.Verdict == PollingRateVerdict.InsufficientData ||
+                decision.Verdict == _lastPollingVerdict)
+                continue;
+
+            _lastPollingVerdict = decision.Verdict;
+            await EmitAsync(PollingRateCheck.ToCheckResult(decision)).ConfigureAwait(false);
+        }
     }
 
     private async Task WaitForStartupGraceAsync()

@@ -130,6 +130,10 @@ public sealed class GuardConfig
     /// <summary>Flag threads whose start address is not backed by a module.</summary>
     public bool DetectUnbackedThreads { get; set; } = true;
 
+    /// <summary>Analyse raw mouse-packet timing while the game is foreground.
+    /// This is warning-only; high polling rates are legitimate.</summary>
+    public bool EnablePollingRateDetection { get; set; } = true;
+
     /// <summary>Rewrite the game window title periodically so title-based
     /// targeting does not see "Minecraft".</summary>
     public bool CamouflageWindowTitle { get; set; } = true;

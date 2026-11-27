@@ -50,6 +50,12 @@ Transport and policy types used by both executables.
 - `IOCTL_ALLOW_PID` for signed Discord/Medal injector processes verified by the
   guardian.
 
+### Mouse-input monitor
+- `RawMouseMonitor` uses Raw Input (`RIDEV_INPUTSINK`, `WM_INPUT`) on a hidden
+  window and only records while the game PID is foreground.
+- `PollingRateCheck` reports interval jitter/burst statistics as a warning.
+  High polling rates are not treated as cheating.
+
 ## Startup sequence
 
 ```

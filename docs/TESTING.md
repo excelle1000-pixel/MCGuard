@@ -116,6 +116,29 @@ If Discord or Medal updates, rebuild (`./build.ps1`) or run
 `tools/Build-OverlayDb.ps1` directly. The old database intentionally denies the
 new version until it is enrolled. See `docs/OVERLAYS.md`.
 
+## Mouse polling-rate analysis
+
+When the game is foreground, the guardian opens a hidden Raw Input window and
+records only timestamped non-zero mouse deltas. It reports aggregate statistics,
+never raw cursor positions.
+
+Normal movement looks like:
+
+```text
+info: [polling] Mouse input timing looks natural
+      :: ~1000 Hz median=1.002 ms jitter=0.041 ms (4.09%) bursts=0.5% samples=100
+```
+
+Anomalously regular timing is a **warning**, not a kill:
+
+```text
+warn: [polling] Mouse input timing is anomalously regular
+      :: ~1000 Hz median=1.000 ms jitter=0.000 ms (0.00%) bursts=0.0% samples=100
+```
+
+High polling rates are legitimate; the burst threshold adapts to the measured
+interval. See `docs/MOUSE-POLLING.md`.
+
 ## `.text` integrity
 
 Every 5 s the guardian hashes the `.text` of `jvm.dll`, `glfw.dll`, `lwjgl.dll`
